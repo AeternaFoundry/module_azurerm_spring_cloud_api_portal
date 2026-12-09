@@ -15,6 +15,11 @@ Optional:
         - client_secret (optional)
         - issuer_uri (optional)
         - scope (optional)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -31,6 +36,29 @@ EOT
       issuer_uri    = optional(string)
       scope         = optional(set(string))
     }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.spring_cloud_api_portals : (
+        contains(["default"], v.name)
+      )
+    ])
+    error_message = "must be one of: default"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.spring_cloud_api_portals : (
+        v.instance_count == null || (v.instance_count >= 1 && v.instance_count <= 500)
+      )
+    ])
+    error_message = "must be between 1 and 500"
+  }
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
