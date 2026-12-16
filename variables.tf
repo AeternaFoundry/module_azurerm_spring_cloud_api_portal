@@ -49,7 +49,23 @@ EOT
         contains(["default"], v.name)
       )
     ])
-    error_message = "must be one of: default"
+    error_message = "must be one of: \"default\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.spring_cloud_api_portals : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.spring_cloud_service_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.spring_cloud_api_portals : (
+        v.gateway_ids == null || (alltrue([for x in v.gateway_ids : can(regex("^(/[^/]+/[^/]+)+$", x))]))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -59,6 +75,5 @@ EOT
     ])
     error_message = "must be between 1 and 500"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
